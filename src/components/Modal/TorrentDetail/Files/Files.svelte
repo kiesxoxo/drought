@@ -558,7 +558,7 @@
   }
 
   .row:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--accent);
   }
 
   .row.unwanted .label,
@@ -620,7 +620,7 @@
   .check.checked,
   .check.mixed {
     border-color: var(--color-active);
-    background: rgba(var(--rgb-active), 0.15);
+    background: color-mix(in oklch, var(--color-active) 15%, transparent);
   }
 
   .check > :global(.icon) {

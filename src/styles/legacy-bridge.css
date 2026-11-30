@@ -143,6 +143,12 @@
 
   --color-label-background: var(--muted);
   --color-label-text: var(--muted-foreground);
+  --color-label-background-error: color-mix(
+    in oklch,
+    var(--destructive) 18%,
+    transparent
+  );
+  --color-label-text-error: var(--destructive);
 
   --color-priority-off: var(--muted-foreground);
 

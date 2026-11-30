@@ -10,6 +10,7 @@
     uiColumns,
     paths,
     darkMode,
+    palette,
     switchSpeedColors,
     timeConfig,
     tableHeaderConfig,
@@ -17,6 +18,7 @@
   } from '~helpers/stores';
   import { orderable } from '~helpers/actions';
   import { PATH_VALIDATION_REGEX } from '~helpers/constants/paths';
+  import { PALETTES } from '~helpers/constants/palettes';
 
   const newColumns = $state(structuredClone($uiColumns));
   // Dragging reorders the DOM directly (see the orderable action), so the new
@@ -28,6 +30,7 @@
   let newTableHeaderConfig = $state($tableHeaderConfig);
   const configuredDarkMode = darkMode.configuredValue;
   let newDarkMode = $state($configuredDarkMode);
+  let newPalette = $state($palette);
   let newDiskUsage = $state($diskUsage);
 
   const darkModeOptions = [
@@ -51,6 +54,7 @@
       timeConfig.set(newTimeConfig);
       tableHeaderConfig.set(newTableHeaderConfig);
       darkMode.set(newDarkMode);
+      palette.set(newPalette);
       diskUsage.set(newDiskUsage);
       alerts.add('Succesfully saved user interface settings');
     } catch (e) {
@@ -74,6 +78,27 @@
   }}
 >
   <Header text="Color scheme" />
+  <fieldset class="palettes">
+    <legend class="text-xs font-medium text-muted-foreground">Palette</legend>
+    {#each PALETTES as option (option.id)}
+      <label class="palette" class:selected={newPalette === option.id}>
+        <input
+          type="radio"
+          name="palette"
+          value={option.id}
+          bind:group={newPalette}
+          class="sr-only"
+        />
+        <span class="swatches" aria-hidden="true">
+          {#each option.swatches as color (color)}
+            <span style="background: {color}"></span>
+          {/each}
+        </span>
+        <span class="name">{option.label}</span>
+      </label>
+    {/each}
+  </fieldset>
+
   <div class="list">
     <Select
       options={darkModeOptions}
@@ -87,7 +112,7 @@
   <div class="list">
     <Checkbox
       label="Switch speed colors"
-      hint="This will switch the upload and download colors. Originally green for download and blue for upload."
+      hint="Swaps the upload and download colors of the palette."
       bind:checked={newSwitchSpeedColors}
     />
   </div>
@@ -188,6 +213,54 @@
     height: 30px;
     padding: 0 5px;
     font-size: 13px;
+  }
+
+  .palettes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .palettes legend {
+    margin-bottom: 6px;
+  }
+
+  .palette {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    color: var(--foreground);
+    font-size: 13px;
+  }
+
+  .palette:hover {
+    border-color: var(--ring);
+  }
+
+  .palette.selected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  .palette:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .swatches {
+    display: flex;
+    height: 24px;
+    border-radius: calc(var(--radius-md) - 2px);
+    overflow: hidden;
+  }
+
+  .swatches > span {
+    flex: 1;
   }
 
   .hint {

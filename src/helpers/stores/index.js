@@ -5,6 +5,7 @@ export { filters } from './filters';
 export { ipAddress } from './ipAddress';
 export { isMobile, detailsPaneRequest } from './layout';
 export { modals } from './modals';
+export { palette } from './palette';
 export { panel } from './panel';
 export { paths } from './paths';
 export { rateData } from './rateData';

@@ -67,6 +67,8 @@ _Note:_ If you run Drought behind SSL and in Chrome you can also run this interf
 
 - `"DARK_MODE"`
   - Type: String e.g. `"auto"` or `"enabled"` or `"disabled"`
+- `"PALETTE"`
+  - Type: String `"twilight"`, `"rosewood"` or `"lagoon"`
 - `"SWITCH_COLORS"`
   - Type: Boolean e.g `true` or `false`
 - `"NOTATION_24H"`

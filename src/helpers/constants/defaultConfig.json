@@ -1,5 +1,6 @@
 {
   "DARK_MODE": "auto",
+  "PALETTE": "twilight",
   "SWITCH_COLORS": false,
   "NOTATION_24H": true,
   "WRAP_HEADER": false,
