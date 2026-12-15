@@ -2,28 +2,21 @@ import { writable } from 'svelte/store';
 import { torrents } from '~helpers/stores/torrents';
 
 function createRateData() {
-  const currentTimestamp = Date.now();
+  // Stretch the observed history across the graph while it fills up.
+  // Padding with zeros would report idle time before the app was open.
   const dataPoints = 60;
   const { subscribe, update, set } = writable({
-    upload: new Array(dataPoints).fill(0),
-    download: new Array(dataPoints).fill(0),
-    timestamps: new Array(dataPoints)
-      .fill(currentTimestamp)
-      .map((value, index) => value - (dataPoints - index) * 1000),
+    upload: [],
+    download: [],
+    timestamps: [],
   });
 
-  torrents.totalRate.subscribe(($rate) => {
-    const data = { ...$rate, timestamp: Date.now() };
-    update((rateData) => {
-      const rateDataClone = { ...rateData };
-      rateDataClone.timestamps.shift();
-      rateDataClone.upload.shift();
-      rateDataClone.download.shift();
-      rateDataClone.timestamps.push(data.timestamp);
-      rateDataClone.upload.push(data.upload);
-      rateDataClone.download.push(data.download);
-      return rateDataClone;
-    });
+  torrents.totalRate.subscribe(({ upload, download }) => {
+    update((history) => ({
+      upload: [...history.upload, upload].slice(-dataPoints),
+      download: [...history.download, download].slice(-dataPoints),
+      timestamps: [...history.timestamps, Date.now()].slice(-dataPoints),
+    }));
   });
 
   return {

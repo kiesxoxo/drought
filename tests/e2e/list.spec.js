@@ -109,3 +109,27 @@ test('the Name column fills the width without sideways scrolling', async ({
     .toBeGreaterThan(narrow + 100);
   expect((await fit()).overflow).toBe(0);
 });
+
+test('clears a search and sidebar filter from an empty result', async ({
+  page,
+}) => {
+  const filter = page.getByRole('button', { name: /^Downloading/ });
+  await filter.press('Enter');
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await page.getByPlaceholder('Search torrents').fill('no such torrent');
+  await expect(page.getByText('No matching torrents')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByPlaceholder('Search torrents')).toHaveValue('');
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('tbody tr')).toHaveCount(TOTAL);
+});
+
+test('opening details keeps the selected row visible on a short screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  const torrent = row(page, 'Tears of Steel (2012) 4K');
+  await torrent.click();
+  await expect(page.getByRole('tab', { name: 'General' })).toBeInViewport();
+  await expect(torrent).toBeInViewport({ ratio: 1 });
+});

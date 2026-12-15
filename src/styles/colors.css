@@ -196,13 +196,18 @@
 }
 
 .switch-speed-colors {
-  --color-download: var(--upload);
-  --color-upload: var(--download);
-
+  --color-download: var(--upload-ink);
+  --color-upload: var(--download-ink);
   --color-progress-bar-download: var(--upload);
   --color-progress-bar-download-background: color-mix(
     in oklch,
     var(--upload) 18%,
+    transparent
+  );
+  --color-progress-bar-upload: var(--download);
+  --color-progress-bar-upload-background: color-mix(
+    in oklch,
+    var(--download) 22%,
     transparent
   );
 }

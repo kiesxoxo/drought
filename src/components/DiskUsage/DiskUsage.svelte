@@ -54,15 +54,15 @@
 
 <style>
   .wrapper {
-    padding: 4px 16px 16px;
+    padding: 0 18px 16px;
     color: var(--sidebar-foreground);
   }
 
   h2 {
     margin: 12px 0 6px;
     font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.065em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }

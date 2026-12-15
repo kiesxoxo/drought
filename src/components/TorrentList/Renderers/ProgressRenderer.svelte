@@ -48,22 +48,26 @@
 
     align-items: center;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
     z-index: 1;
   }
 
   .progress-renderer :global(.status-icon) {
     flex: 0 0 auto;
-    width: 14px;
-    height: 14px;
+    width: 19px;
+    height: 19px;
+    padding: 3px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--status-tone) 10%, transparent);
     color: var(--status-tone);
   }
 
   .percent {
-    flex: 0 0 42px;
+    flex: 0 0 39px;
     text-align: right;
     font-size: 12px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--foreground);
   }

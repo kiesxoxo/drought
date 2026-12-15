@@ -10,6 +10,14 @@
   import SproutIcon from '@lucide/svelte/icons/sprout';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 
+  import ChevronsUpIcon from '@lucide/svelte/icons/chevrons-up';
+  import EqualIcon from '@lucide/svelte/icons/equal';
+  import ChevronsDownIcon from '@lucide/svelte/icons/chevrons-down';
+  import TagIcon from '@lucide/svelte/icons/tag';
+  import TagsIcon from '@lucide/svelte/icons/tags';
+  import GlobeIcon from '@lucide/svelte/icons/globe';
+  import Badge from '~components/Badge';
+
   const STATUS_ICONS = {
     All: LayersIcon,
     Active: ActivityIcon,
@@ -20,7 +28,6 @@
     SeedsIcon: SproutIcon,
     ErrorIcon: TriangleAlertIcon,
   };
-  import Badge from '~components/Badge';
 
   const { labels, trackers, counts } = torrents;
 
@@ -54,10 +61,20 @@
   ]);
 
   const priorityFilters = $derived([
-    { label: 'All', value: null, count: $counts.total },
-    { label: 'High', value: 1, count: $counts.priority[1] },
-    { label: 'Normal', value: 0, count: $counts.priority[0] },
-    { label: 'Low', value: -1, count: $counts.priority[-1] },
+    { label: 'All', value: null, count: $counts.total, icon: LayersIcon },
+    {
+      label: 'High',
+      value: 1,
+      count: $counts.priority[1],
+      icon: ChevronsUpIcon,
+    },
+    { label: 'Normal', value: 0, count: $counts.priority[0], icon: EqualIcon },
+    {
+      label: 'Low',
+      value: -1,
+      count: $counts.priority[-1],
+      icon: ChevronsDownIcon,
+    },
   ]);
 
   // Keeps the first of each value, so the active filter shows up once
@@ -165,18 +182,30 @@
   };
 </script>
 
+{#snippet filterButton(filter, active, Icon, onselect)}
+  <button
+    type="button"
+    aria-pressed={active}
+    onclick={() => onselect(filter.value)}
+  >
+    <Icon class="icon" /><span class="truncate" title={filter.label}
+      >{filter.label}</span
+    >
+    <Badge>{filter.count || 0}</Badge>
+  </button>
+{/snippet}
+
 <div class="wrapper">
   <h2>Filter by status</h2>
   <ul>
     {#each statusFilters as filter (filter.label)}
-      {@const StatusIcon = STATUS_ICONS[filter.iconName]}
-      <li
-        class:active={$filters.status === filter.value}
-        onclick={setStatusFilter.bind(null, filter.value)}
-      >
-        <StatusIcon class="icon" />
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
+      <li>
+        {@render filterButton(
+          filter,
+          $filters.status === filter.value,
+          STATUS_ICONS[filter.iconName],
+          setStatusFilter
+        )}
       </li>
     {/each}
   </ul>
@@ -184,12 +213,13 @@
   <h2>Filter by priority</h2>
   <ul>
     {#each priorityFilters as filter (filter.label)}
-      <li
-        class:active={$filters.priority === filter.value}
-        onclick={setPriorityFilter.bind(null, filter.value)}
-      >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
+      <li>
+        {@render filterButton(
+          filter,
+          $filters.priority === filter.value,
+          filter.icon,
+          setPriorityFilter
+        )}
       </li>
     {/each}
   </ul>
@@ -198,8 +228,6 @@
   <ul>
     {#each labelFilters as filter, index (filter.label)}
       <li
-        class:active={$filters.label === filter.value}
-        onclick={setLabelFilter.bind(null, filter.value)}
         in:slide={getTransitionConfig(
           'in',
           previousLabelFiltersLength,
@@ -213,17 +241,24 @@
           index
         )}
       >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
+        {@render filterButton(
+          filter,
+          $filters.label === filter.value,
+          filter.value ? TagIcon : TagsIcon,
+          setLabelFilter
+        )}
       </li>
     {/each}
     {#if labelFilters.length > limitedLabelsCount}
-      <li
-        onclick={() => {
-          limitLabels = !limitLabels;
-        }}
-      >
-        {#if limitLabels}Show all...{:else}Hide some...{/if}
+      <li>
+        <button
+          type="button"
+          class="more"
+          aria-expanded={!limitLabels}
+          onclick={() => (limitLabels = !limitLabels)}
+        >
+          {#if limitLabels}Show all...{:else}Hide some...{/if}
+        </button>
       </li>
     {/if}
   </ul>
@@ -232,8 +267,6 @@
   <ul>
     {#each trackerFilters as filter, index (filter.label)}
       <li
-        class:active={$filters.tracker === filter.value}
-        onclick={setTrackerFilter.bind(null, filter.value)}
         in:slide={getTransitionConfig(
           'in',
           previousTrackerFiltersLength,
@@ -247,17 +280,24 @@
           index
         )}
       >
-        {filter.label}
-        <Badge>{filter.count || 0}</Badge>
+        {@render filterButton(
+          filter,
+          $filters.tracker === filter.value,
+          GlobeIcon,
+          setTrackerFilter
+        )}
       </li>
     {/each}
     {#if trackerFilters.length > limitedTrackersCount}
-      <li
-        onclick={() => {
-          limitTrackers = !limitTrackers;
-        }}
-      >
-        {#if limitTrackers}Show all...{:else}Hide some...{/if}
+      <li>
+        <button
+          type="button"
+          class="more"
+          aria-expanded={!limitTrackers}
+          onclick={() => (limitTrackers = !limitTrackers)}
+        >
+          {#if limitTrackers}Show all...{:else}Hide some...{/if}
+        </button>
       </li>
     {/if}
   </ul>
@@ -265,16 +305,16 @@
 
 <style>
   .wrapper {
-    padding: 8px 8px 0;
+    padding: 0 10px;
     color: var(--sidebar-foreground);
   }
 
   h2 {
     padding: 0 8px;
-    margin: 12px 0 4px;
+    margin: 16px 0 6px;
     font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.065em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
@@ -284,49 +324,66 @@
     margin-bottom: 8px;
   }
 
-  li {
+  button {
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 28px;
+    width: 100%;
+    gap: 10px;
+    height: 31px;
     padding: 0 8px;
-    border-radius: 6px;
+    border-radius: 7px;
     font-size: 13px;
+    font-weight: 450;
     transition:
       background-color 0.15s,
       color 0.15s;
   }
 
-  li:hover {
-    background-color: var(--sidebar-accent);
-    color: var(--sidebar-accent-foreground);
+  button:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--sidebar-accent) 60%,
+      transparent
+    );
+    color: var(--foreground);
   }
 
-  li.active {
-    background-color: var(--sidebar-accent);
-    color: var(--sidebar-accent-foreground);
-    font-weight: 500;
+  button:focus-visible {
+    outline: 2px solid var(--ring);
   }
 
-  li > :global(.icon) {
+  button[aria-pressed='true'] {
+    background-color: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+    font-weight: 600;
+  }
+
+  button :global(.icon) {
     width: 15px;
     height: 15px;
-    flex-shrink: 0;
     color: var(--muted-foreground);
   }
 
-  li.active > :global(.icon) {
+  button[aria-pressed='true'] :global(.icon),
+  .more {
     color: var(--primary);
   }
 
-  li > :global(.badge) {
+  .more {
+    padding-left: 33px;
+  }
+
+  button :global(.badge) {
     margin-left: auto;
+    flex-shrink: 0;
+    font-size: 12px;
     background: transparent;
   }
 
-  li.active > :global(.badge) {
+  button[aria-pressed='true'] :global(.badge) {
     background-color: var(--primary);
     color: var(--primary-foreground);
+    font-size: 11px;
   }
 </style>

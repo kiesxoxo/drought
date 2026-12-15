@@ -33,22 +33,22 @@
   }
 
   em {
-    font-size: 10px;
+    font-size: 11px;
     font-style: normal;
-    margin-bottom: 0.1em;
-    opacity: 0.8;
+    color: var(--muted-foreground);
+  }
+
+  .speed em {
+    color: inherit;
+    font-weight: 500;
   }
 
   .speed.active {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-download);
   }
 
   .speed.active.upload {
     color: var(--color-upload);
-  }
-
-  .selected.speed.active {
-    color: var(--color-size-text-selected);
   }
 </style>

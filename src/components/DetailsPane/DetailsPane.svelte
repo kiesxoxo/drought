@@ -174,7 +174,9 @@
     </div>
   {:else}
     <Tabs.Root bind:value={tab} class="flex h-full flex-col gap-0">
-      <div class="flex shrink-0 items-center gap-3 border-b px-3 py-1.5">
+      <div
+        class="@container flex shrink-0 items-center gap-3 border-b bg-sidebar px-4 py-2"
+      >
         <div class="flex min-w-0 flex-1 items-center gap-2">
           {#if renaming}
             <input
@@ -198,7 +200,7 @@
             <Badge
               variant="secondary"
               class="shrink-0 gap-1"
-              style="color: {statusInfo.tone}"
+              style="color: {statusInfo.tone}; background: color-mix(in oklab, currentColor 9%, transparent)"
             >
               <statusInfo.icon
                 class="size-3 {statusInfo.spin ? 'animate-spin' : ''}"
@@ -213,7 +215,7 @@
 
         {#if loaded}
           <div
-            class="flex shrink-0 items-center gap-3 text-xs text-muted-foreground tabular-nums max-lg:hidden"
+            class="flex shrink-0 items-center gap-3 text-xs text-muted-foreground tabular-nums @max-[900px]:hidden"
           >
             <span class="flex items-center gap-2">
               <span class="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
@@ -259,9 +261,11 @@
       </div>
 
       <div class="flex shrink-0 items-center border-b px-2">
-        <Tabs.List variant="line" class="h-8">
+        <Tabs.List variant="line" class="h-9">
           {#each TABS as { value, label } (value)}
-            <Tabs.Trigger value={value} class="px-2.5 text-xs"
+            <Tabs.Trigger
+              value={value}
+              class="px-3 text-[13px] text-muted-foreground data-active:text-primary after:bg-primary dark:data-active:text-primary"
               >{label}</Tabs.Trigger
             >
           {/each}

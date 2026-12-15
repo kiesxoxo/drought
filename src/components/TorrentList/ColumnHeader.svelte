@@ -1,4 +1,5 @@
 <script>
+  import { UI_COLUMN } from '~helpers/constants/columns';
   import { resizeableTable } from '~helpers/actions';
   import { uiColumns, sorting, tableHeaderConfig } from '~helpers/stores';
 
@@ -6,6 +7,13 @@
   let { id, width } = $props();
 
   const columnSizes = uiColumns.sizes;
+  const label = $derived(uiColumns.getColumnLabel(id));
+  const shortLabels = {
+    [UI_COLUMN.DOWNLOAD_SPEED.id]: 'Download',
+    [UI_COLUMN.UPLOAD_SPEED.id]: 'Upload',
+    [UI_COLUMN.PEERS.id]: 'From peers',
+    [UI_COLUMN.SEEDS.id]: 'To peers',
+  };
 
   const handleResize = (newWidth) => {
     const columnIndex = $uiColumns.findIndex((column) => column.id === id);
@@ -23,6 +31,13 @@
 {#if id}
   <th
     class="header"
+    title={label}
+    aria-label={label}
+    aria-sort={id === $sorting.id
+      ? $sorting.direction === 'asc'
+        ? 'ascending'
+        : 'descending'
+      : undefined}
     class:sorting={id === $sorting.id}
     class:asc={$sorting.id === id && $sorting.direction === 'asc'}
     class:desc={$sorting.id === id && $sorting.direction === 'desc'}
@@ -30,7 +45,7 @@
     style="width: {width ?? $columnSizes[id]}px"
     onclick={handleClick}
   >
-    {uiColumns.getColumnLabel(id)}
+    {$tableHeaderConfig ? label : (shortLabels[id] ?? label)}
     <span class="handle" use:resizeableTable={handleResize}></span>
   </th>
 {/if}
@@ -42,10 +57,10 @@
     border-bottom: 1px solid var(--border);
     cursor: pointer;
     flex: 0 0 auto;
-    font-weight: 500;
+    font-weight: 550;
     text-align: left;
-    height: 30px;
-    background-color: var(--background);
+    height: 34px;
+    background-color: var(--sidebar);
     color: var(--muted-foreground);
     position: sticky;
     top: 0;
@@ -63,7 +78,7 @@
   }
 
   .header.sorting {
-    color: var(--foreground);
+    color: var(--primary);
     padding: 0 18px 0 10px;
   }
 
@@ -87,21 +102,29 @@
   }
 
   .header.sorting:after {
-    opacity: 0.6;
+    opacity: 1;
   }
 
   .header.asc:after {
     transform: rotate(180deg);
   }
 
+  .header:first-child {
+    padding-left: 16px;
+  }
+
+  .handle:hover {
+    border-color: var(--ring);
+  }
+
   .handle {
-    top: 6px;
+    top: 25%;
     right: 0;
     width: 5px;
     position: absolute;
     cursor: col-resize;
     user-select: none;
-    height: calc(100% - 12px);
+    height: 50%;
     border-right: 1px solid var(--border);
   }
 </style>

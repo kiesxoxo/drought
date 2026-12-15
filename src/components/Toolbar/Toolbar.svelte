@@ -53,65 +53,73 @@
 </script>
 
 <header
-  class="flex h-11 shrink-0 items-center gap-1 border-b bg-background px-2"
+  class="flex h-13 shrink-0 items-center gap-1 border-b bg-background px-3 max-md:gap-0.5 max-md:px-2"
 >
   <ToolbarButton label="Toggle sidebar" onclick={panel.toggle}>
     <PanelLeftIcon />
   </ToolbarButton>
-  <Separator orientation="vertical" class="mx-1 h-5!" />
+  <Separator
+    orientation="vertical"
+    class="mx-2 h-5! self-center! max-lg:hidden"
+  />
 
   <Button
-    size="sm"
-    class="mr-1"
+    aria-label="Add"
+    class="mx-1 gap-1.5 px-3.5 shadow-xs max-sm:size-8 max-sm:px-0"
     onclick={() => modals.open({ component: Add })}
   >
     <PlusIcon />
     <span class="max-sm:hidden">Add</span>
   </Button>
-  <ToolbarButton
-    label="Start"
-    disabled={!hasSelection}
-    onclick={() => torrents.start($selectedTorrents)}
-  >
-    <PlayIcon />
-  </ToolbarButton>
-  <ToolbarButton
-    label="Stop"
-    disabled={!hasSelection}
-    onclick={() => torrents.stop($selectedTorrents)}
-  >
-    <PauseIcon />
-  </ToolbarButton>
-  <ToolbarButton
-    label="Remove"
-    shortcut="Del"
-    disabled={!hasSelection}
-    onclick={() => modals.open({ component: Remove })}
-  >
-    <Trash2Icon />
-  </ToolbarButton>
-  {#if $isMobile}
+  {#if !$isMobile || hasSelection}
     <ToolbarButton
-      label="Details"
+      label="Start"
       disabled={!hasSelection}
-      onclick={() => openTorrentDetails($selectedTorrents.at(-1))}
+      onclick={() => torrents.start($selectedTorrents)}
     >
-      <InfoIcon />
+      <PlayIcon />
     </ToolbarButton>
+    <ToolbarButton
+      label="Stop"
+      disabled={!hasSelection}
+      onclick={() => torrents.stop($selectedTorrents)}
+    >
+      <PauseIcon />
+    </ToolbarButton>
+    <ToolbarButton
+      label="Remove"
+      shortcut="Del"
+      disabled={!hasSelection}
+      onclick={() => modals.open({ component: Remove })}
+    >
+      <Trash2Icon />
+    </ToolbarButton>
+    {#if $isMobile}
+      <ToolbarButton
+        label="Details"
+        onclick={() => openTorrentDetails($selectedTorrents.at(-1))}
+      >
+        <InfoIcon />
+      </ToolbarButton>
+    {/if}
   {/if}
 
   <div class="flex-1 max-md:hidden"></div>
 
   <label
-    class="relative flex h-7 w-64 items-center rounded-md border border-input bg-muted/40 text-sm transition-colors focus-within:border-ring focus-within:bg-background focus-within:ring-3 focus-within:ring-ring/30 max-md:w-auto max-md:min-w-0 max-md:flex-1"
+    class="relative flex h-8 w-72 min-w-0 items-center rounded-lg border border-input bg-muted/50 text-[13px] sm:transition-colors focus-within:border-ring focus-within:bg-background focus-within:ring-3 focus-within:ring-ring/30 max-md:w-auto max-md:flex-1 max-lg:mx-1 max-sm:focus-within:absolute max-sm:focus-within:inset-x-2 max-sm:focus-within:z-10"
     data-search-torrents
   >
     <SearchIcon
-      class="pointer-events-none ml-2 size-3.5 text-muted-foreground"
+      class="pointer-events-none ml-2.5 size-4 text-muted-foreground"
     />
     <input
-      class="h-full min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground"
-      placeholder="Search torrents"
+      class="h-full min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground {$isMobile &&
+      hasSelection
+        ? 'max-[370px]:not-focus:placeholder:opacity-0'
+        : ''}"
+      aria-label="Search torrents"
+      placeholder={$isMobile && hasSelection ? 'Search' : 'Search torrents'}
       bind:value={$filters.search}
       onkeydown={handleSearchKeydown}
     />
@@ -124,12 +132,15 @@
         <XIcon class="size-3.5" />
       </button>
     {:else}
-      <Kbd class="mr-1.5 max-md:hidden">/</Kbd>
+      <Kbd class="mr-1.5 border bg-background max-lg:hidden">/</Kbd>
     {/if}
   </label>
 
   {#if !$isMobile}
-    <Separator orientation="vertical" class="mx-1 h-5!" />
+    <Separator
+      orientation="vertical"
+      class="mx-2 h-5! self-center! max-lg:hidden"
+    />
     <ToolbarButton
       label={$darkMode ? 'Light mode' : 'Dark mode'}
       onclick={() => darkMode.set($darkMode ? 'disabled' : 'enabled')}

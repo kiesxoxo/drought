@@ -32,12 +32,7 @@
   );
 </script>
 
-<div
-  class="bytes"
-  class:upload={direction === 'upload'}
-  class:download={direction === 'download'}
-  class:hidden={hidden}
->
+<div class="bytes" title="Total {direction}ed" class:concealed={hidden}>
   {total.value}
   <span class="bytes__size">{total.size}</span>
 </div>
@@ -46,23 +41,15 @@
   .bytes {
     grid-area: bytes;
     font-size: 12px;
-    transition: opacity 0.25s;
     white-space: nowrap;
-  }
-
-  .bytes.upload {
-    color: var(--color-upload);
-  }
-
-  .bytes.download {
-    color: var(--color-download);
+    color: var(--muted-foreground);
   }
 
   .bytes__size {
-    font-size: 10px;
+    font-size: 11px;
   }
 
-  .hidden {
-    opacity: 0;
+  .concealed {
+    visibility: hidden;
   }
 </style>

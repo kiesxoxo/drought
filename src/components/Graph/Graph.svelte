@@ -11,10 +11,13 @@
   import { getSize } from '~helpers/sizeHelper';
   import {
     SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SIZE,
+    SESSION_COLUMN_UNITS_SPEED,
   } from '~helpers/constants/columns';
 
-  const margin = { bottom: 10, top: 10 };
+  const width = 240;
+  const height = 96;
+  const baseline = height - 8;
+  const graphTop = 10;
   const totalRateStore = torrents.totalRate;
 
   let mouseX = $state(0);
@@ -23,7 +26,7 @@
   const xScale = $derived(
     scaleLinear()
       .domain([0, $rateData.download.length - 1])
-      .range([0, 240])
+      .range([0, width])
   );
 
   const yScale = $derived(
@@ -34,7 +37,7 @@
           Math.max(dataPoint, $rateData.upload[index])
         ) || 1,
       ])
-      .range([150 - margin.top, margin.bottom])
+      .range([baseline, graphTop])
   );
 
   const linePath = $derived(
@@ -47,7 +50,7 @@
   const areaPath = $derived(
     area()
       .x((dataPoint, index) => xScale(index))
-      .y0(150)
+      .y0(baseline)
       .y1(yScale)
       .curve(curveMonotoneX)
   );
@@ -57,7 +60,7 @@
     if (!hovering) {
       return { circleTransform: undefined, speed: null, timestamp: null };
     }
-    const hoverPoint = xScale.invert(mouseX);
+    const hoverPoint = Math.min(data.length - 1, xScale.invert(mouseX));
     const upperSpeed = data[Math.ceil(hoverPoint)];
     const lowerSpeed = data[Math.floor(hoverPoint)];
     const speed = lowerSpeed + (upperSpeed - lowerSpeed) * (hoverPoint % 1);
@@ -75,7 +78,7 @@
   const formatSpeed = (speed) =>
     getSize(speed, {
       isSpeed: true,
-      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SIZE],
+      perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
     });
 
   const displayUpload = $derived(
@@ -87,7 +90,11 @@
 
   const handleMouseMove = (event) => {
     hovering = true;
-    mouseX = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    const rect = event.currentTarget.getBoundingClientRect();
+    mouseX = Math.min(
+      width,
+      Math.max(0, ((event.clientX - rect.left) / rect.width) * width)
+    );
   };
 
   const handleMouseLeave = () => {
@@ -97,7 +104,9 @@
 
 <div class="rates">
   <div class="rate rate--download">
-    <ArrowDownIcon class="icon" />
+    <span class="direction"
+      ><ArrowDownIcon class="icon" strokeWidth={2.5} /> Download</span
+    >
     <div class="data">
       <div class="speed speed--download">
         {displayDownload.value}
@@ -108,7 +117,9 @@
     </div>
   </div>
   <div class="rate rate--upload">
-    <ArrowUpIcon class="icon" />
+    <span class="direction"
+      ><ArrowUpIcon class="icon" strokeWidth={2.5} /> Upload</span
+    >
     <div class="data">
       <div class="speed speed--upload">
         {displayUpload.value}
@@ -125,6 +136,8 @@
 
 <svg
   class="graph"
+  viewBox="0 0 {width} {height}"
+  aria-label="Download and upload speeds"
   onmousemove={handleMouseMove}
   onmouseleave={handleMouseLeave}
 >
@@ -138,6 +151,17 @@
       <stop class="bottom download" offset="100%"></stop>
     </linearGradient>
   </defs>
+  {#each [0, 1, 2, 3] as tick (tick)}
+    {@const y = baseline - ((baseline - graphTop) * tick) / 3}
+    <line
+      x1="0"
+      x2={width}
+      y1={y}
+      y2={y}
+      stroke="var(--sidebar-border)"
+      stroke-dasharray="3 4"
+    ></line>
+  {/each}
   <path
     class="area area--download"
     fill="url(#gradient--download)"
@@ -168,89 +192,74 @@
   .rates {
     position: relative;
     display: grid;
-    grid-template: 'rate-download rate-upload' auto / 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
     font-size: 12px;
-    padding: 14px 12px 0;
+    padding: 16px 16px 4px;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
   .rate--download {
-    grid-area: rate-download;
-  }
-
-  .rate--upload {
-    grid-area: rate-upload;
-  }
-
-  .rate {
-    display: flex;
-    flex-grow: 1;
-    flex-shrink: 0;
-  }
-
-  .rate > :global(.icon) {
-    display: block;
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin: 3px 2px 0 0;
-  }
-
-  .rate--download > :global(.icon) {
     color: var(--color-download);
   }
 
-  .rate--upload > :global(.icon) {
+  .rate--upload {
     color: var(--color-upload);
+  }
+
+  .direction {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 550;
+  }
+
+  .direction :global(.icon) {
+    width: 14px;
+    height: 14px;
   }
 
   .data {
     display: grid;
     grid-template:
-      'speed speed speed' 26px
-      'bytes limit -' auto / 1fr fit-content(20px) 1fr;
-    column-gap: 5px;
-    row-gap: 1px;
+      'speed speed' auto
+      'bytes limit' auto / max-content max-content;
+    align-items: center;
+    gap: 6px 4px;
+    margin-top: 6px;
   }
 
   .speed {
     grid-area: speed;
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.5px;
-  }
-
-  .speed--download {
-    color: var(--color-download);
-  }
-
-  .speed--upload {
-    color: var(--color-upload);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    color: var(--foreground);
   }
 
   .speed__size {
-    font-size: 16px;
-    opacity: 0.5;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--muted-foreground);
   }
 
-  /* Overlaid on the top of the graph so showing it never shifts the layout */
+  /* Overlaid on the totals so showing it never shifts the layout */
   .timestamp {
     position: absolute;
-    top: 100%;
+    bottom: 4px;
     left: 0;
     right: 0;
-    margin-top: 6px;
     z-index: 1;
     pointer-events: none;
     color: var(--color-graph-text);
-    font-style: italic;
     text-align: center;
-    transition: opacity 0.25s;
   }
 
   .timestamp.hidden {
-    opacity: 0;
+    display: none;
   }
 
   .graph {
@@ -259,15 +268,15 @@
   }
 
   stop.download {
-    stop-color: var(--color-download);
+    stop-color: var(--color-progress-bar-download);
   }
 
   stop.upload {
-    stop-color: var(--color-upload);
+    stop-color: var(--color-progress-bar-upload);
   }
 
   stop.top {
-    stop-opacity: 0.28;
+    stop-opacity: 0.24;
   }
 
   stop.bottom {
@@ -276,24 +285,24 @@
 
   .line {
     stroke-opacity: 0.9;
-    stroke-width: 1.5px;
+    stroke-width: 1.8px;
     fill: transparent;
   }
 
   .line--upload {
-    stroke: var(--color-upload);
+    stroke: var(--color-progress-bar-upload);
   }
 
   .line--download {
-    stroke: var(--color-download);
+    stroke: var(--color-progress-bar-download);
   }
 
   .circle--download {
-    fill: var(--color-download);
+    fill: var(--color-progress-bar-download);
   }
 
   .circle--upload {
-    fill: var(--color-upload);
+    fill: var(--color-progress-bar-upload);
   }
 
   .circle {

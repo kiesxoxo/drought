@@ -18,7 +18,8 @@
       <Button
         {...props}
         variant="ghost"
-        size="icon-sm"
+        size="icon"
+        class="text-sidebar-foreground hover:bg-accent disabled:opacity-40 dark:hover:bg-accent"
         aria-label={label}
         disabled={disabled}
         onclick={onclick}

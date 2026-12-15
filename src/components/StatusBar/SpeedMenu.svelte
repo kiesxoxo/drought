@@ -52,7 +52,7 @@
     {#snippet child({ props })}
       <button
         {...props}
-        class="flex h-full items-center gap-1 rounded px-1.5 tabular-nums hover:bg-accent hover:text-accent-foreground {direction ===
+        class="flex h-8 items-center gap-1 rounded px-1.5 max-md:px-1 tabular-nums whitespace-nowrap hover:bg-accent hover:text-accent-foreground {direction ===
         'download'
           ? 'text-(--color-download)'
           : 'text-(--color-upload)'}"
@@ -63,9 +63,9 @@
         {:else}
           <ArrowUpIcon class="size-3.5" />
         {/if}
-        <span class="text-foreground">{formatSpeed(rate, 'B')}</span>
+        <span class="font-medium">{formatSpeed(rate, 'B')}</span>
         {#if $speedLimit !== null}
-          <span class="text-muted-foreground">
+          <span class="text-muted-foreground max-sm:hidden">
             / {formatSpeed($speedLimit, 'kB')}
           </span>
         {/if}

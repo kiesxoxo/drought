@@ -10,8 +10,16 @@
   --color-app-border: var(--border);
   --color-negative: var(--destructive);
   --color-positive: var(--positive);
-  --color-download: var(--download);
-  --color-upload: var(--upload);
+  /* Deeper ink for small text on light surfaces, brighter fills for charts. */
+  --transfer-shade: 28%;
+  --download-ink: color-mix(
+    in oklab,
+    var(--download),
+    black var(--transfer-shade)
+  );
+  --upload-ink: color-mix(in oklab, var(--upload), black var(--transfer-shade));
+  --color-download: var(--download-ink);
+  --color-upload: var(--upload-ink);
 
   --color-progress-bar-download: var(--download);
   --color-progress-bar-download-background: color-mix(
@@ -20,10 +28,10 @@
     transparent
   );
   /* Finished torrents, whether seeding or not */
-  --color-progress-bar-upload: var(--completed);
+  --color-progress-bar-upload: var(--upload);
   --color-progress-bar-upload-background: color-mix(
     in oklch,
-    var(--completed) 22%,
+    var(--upload) 22%,
     transparent
   );
   --color-progress-bar-metadata: color-mix(
@@ -130,7 +138,7 @@
   --color-torrent-text-selected: var(--foreground);
   --color-torrent-background-selected: color-mix(
     in oklch,
-    var(--primary) 16%,
+    var(--primary) 12%,
     transparent
   );
   --color-torrent-background-selected-error: color-mix(
@@ -152,7 +160,11 @@
 
   --color-priority-off: var(--muted-foreground);
 
-  --color-progress-bar-stopped: var(--muted-foreground);
+  --color-progress-bar-stopped: color-mix(
+    in oklab,
+    var(--muted-foreground) 70%,
+    transparent
+  );
   --color-progress-bar-stopped-background: color-mix(
     in oklch,
     var(--muted-foreground) 18%,
@@ -164,4 +176,8 @@
     var(--background) 90%,
     transparent
   );
+}
+
+:root.dark {
+  --transfer-shade: 0%;
 }

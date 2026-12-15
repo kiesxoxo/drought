@@ -3,19 +3,19 @@
   "description": "A fast web UI for Transmission",
   "icons": [
     {
-      "src": "images/favicon/android-chrome-192x192.png",
+      "src": "images/favicon/android-chrome-192x192.png?v=2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "images/favicon/android-chrome-512x512.png",
+      "src": "images/favicon/android-chrome-512x512.png?v=2",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
   "start_url": "./",
-  "theme_color": "#160F1D",
-  "background_color": "#160F1D",
+  "theme_color": "#4770F0",
+  "background_color": "#121722",
   "scope": "./",
   "display": "minimal-ui",
   "short_name": "Drought"

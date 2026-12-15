@@ -1,11 +1,16 @@
 <script>
+  import { untrack } from 'svelte';
   import {
+    filters,
+    isMobile,
     uiColumns,
     selectedTorrents,
     torrents,
     modals,
     session,
   } from '~helpers/stores';
+  import SearchXIcon from '@lucide/svelte/icons/search-x';
+  import { Button } from '$lib/components/ui/button/index.js';
   import ColumnHeader from '~components/TorrentList/ColumnHeader.svelte';
   import Torrent from '~components/TorrentList/Torrent.svelte';
   import * as ContextMenu from '$lib/components/ui/context-menu/index.js';
@@ -32,10 +37,20 @@
   const nameMinWidth = $derived(
     nameShown ? $columnSizes[UI_COLUMN.NAME.id] : 0
   );
+  // On phones, give long names the space beside Progress before scrolling
+  // to the remaining columns. Keep custom column order and widths intact.
+  const leadingProgress = $derived(
+    $isMobile &&
+      $activeColumns[0]?.id === UI_COLUMN.NAME.id &&
+      $activeColumns[1]?.id === UI_COLUMN.PROGRESS_BAR.id
+  );
+  const otherWidth = $derived(
+    leadingProgress
+      ? $columnSizes[UI_COLUMN.PROGRESS_BAR.id]
+      : $totalSize - nameMinWidth
+  );
   const nameWidth = $derived(
-    nameShown
-      ? Math.max(nameMinWidth, listWidth - ($totalSize - nameMinWidth))
-      : 0
+    nameShown ? Math.max(nameMinWidth, listWidth - otherWidth) : 0
   );
   const tableWidth = $derived($totalSize - nameMinWidth + nameWidth);
 
@@ -51,7 +66,7 @@
   let wrapper = $state(null);
   let scrollTop = $state(0);
   let viewHeight = $state(0);
-  let rowHeight = $state(28);
+  let rowHeight = $state(32);
   const firstRow = $derived(
     Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN)
   );
@@ -83,6 +98,18 @@
       wrapper.scrollTop = rowBottom - wrapper.clientHeight;
     }
   };
+
+  // Expanding the details pane can cover a selection near the bottom.
+  // Only react to resizing, so polling never interrupts manual scrolling.
+  $effect(() => {
+    if (!viewHeight) return;
+    untrack(() => {
+      const id = $selectedTorrents.at(-1);
+      if (id == null) return;
+      const index = $sortedTorrents.findIndex((torrent) => torrent.id === id);
+      if (index >= 0) scrollRowIntoView(index);
+    });
+  });
 
   const handleTorrentClick = (torrent, modifierKey, deselect = true) => {
     if (modifierKey === 'shift') {
@@ -268,6 +295,17 @@
           {/if}
         </tbody>
       </table>
+      {#if !$sortedTorrents.length && $torrents.length}
+        <div
+          class="sticky left-0 flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground"
+        >
+          <SearchXIcon class="size-6" />
+          <p role="status">No matching torrents</p>
+          <Button size="sm" variant="outline" onclick={filters.clear}
+            >Clear filters</Button
+          >
+        </div>
+      {/if}
       <!-- Measures the width inside the list's scrollbar: the list's own size
       doesn't change when a vertical scrollbar appears, so it can't tell -->
       <div class="width-probe" bind:clientWidth={listWidth}></div>

@@ -152,14 +152,16 @@
     nav {
       flex-direction: row;
       flex-basis: auto;
-      padding: 0 20px;
+      padding: 0 10px;
       box-shadow: inset 0 -1px 0 var(--color-modal-torrent-details-shadow);
     }
 
     a {
       border-right: 0;
-      border-bottom: solid 1px transparent;
-      padding: 5px;
+      flex: 1;
+      text-align: center;
+      border-bottom: solid 2px transparent;
+      padding: 10px 4px;
     }
   }
 </style>

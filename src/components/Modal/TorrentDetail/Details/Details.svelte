@@ -8,7 +8,6 @@
   } from '~helpers/constants/columns';
   import { getSize } from '~helpers/sizeHelper';
   import DateRenderer from '~components/TorrentList/Renderers/DateRenderer.svelte';
-  import BooleanRenderer from '~components/TorrentList/Renderers/BooleanRenderer.svelte';
   import Badge from '~components/Badge';
   import Input from '~components/Input';
   import Select from '~components/Select';
@@ -160,10 +159,10 @@
     </div>
 
     <div class="column column--label">Downloaded</div>
-    <div class="column column--value">{downloaded.value}{downloaded.size}</div>
+    <div class="column column--value">{downloaded.value} {downloaded.size}</div>
 
     <div class="column column--label">Uploaded</div>
-    <div class="column column--value">{uploaded.value}{uploaded.size}</div>
+    <div class="column column--value">{uploaded.value} {uploaded.size}</div>
 
     <div class="column column--label">Peers</div>
     <div class="column column--value">
@@ -185,7 +184,7 @@
 
     <div class="column column--label">Comment</div>
     <div class="column column--value">
-      {$torrentDetails[TRANSMISSION_COLUMN.COMMENT]}
+      {$torrentDetails[TRANSMISSION_COLUMN.COMMENT] || '—'}
     </div>
 
     <div class="column column--label">Creation Date</div>
@@ -199,16 +198,16 @@
     </div>
 
     <div class="column column--label">Size</div>
-    <div class="column column--value">{size.value}{size.size}</div>
+    <div class="column column--value">{size.value} {size.size}</div>
 
     <div class="column column--label">Private</div>
     <div class="column column--value">
-      <BooleanRenderer value={$torrentDetails[TRANSMISSION_COLUMN.PRIVATE]} />
+      {$torrentDetails[TRANSMISSION_COLUMN.PRIVATE] ? 'Yes' : 'No'}
     </div>
 
     <div class="column column--label">Error text</div>
     <div class="column column--value">
-      {$torrentDetails[TRANSMISSION_COLUMN.ERROR_STRING]}
+      {$torrentDetails[TRANSMISSION_COLUMN.ERROR_STRING] || '—'}
     </div>
   </section>
 
@@ -302,13 +301,14 @@
 <style>
   .content {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     align-content: start;
     gap: 12px;
     overflow-y: auto;
     font-size: 13px;
     line-height: 18px;
     color: var(--muted-foreground);
+    background-color: color-mix(in srgb, var(--sidebar) 55%, var(--background));
     padding: 14px 16px 20px;
     height: 100%;
   }
@@ -340,7 +340,7 @@
     margin-bottom: 6px;
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.065em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
@@ -377,7 +377,8 @@
     row-gap: 4px;
     min-width: 0;
     color: var(--foreground);
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
 
   .column.column--value > :global(.badge) {

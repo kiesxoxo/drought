@@ -2,15 +2,18 @@
   let { value, torrentStatusClass = null, size = 'normal' } = $props();
 </script>
 
-<span class:big={size === 'big'} class={torrentStatusClass}>{value}</span>
+<span class:big={size === 'big'} title={value} class={torrentStatusClass}
+  >{value}</span
+>
 
 <style>
   .big {
     font-size: 14px;
+    font-variant-numeric: normal;
   }
 
   .active.big,
-  .seeding.big {
+  .selected.big {
     font-weight: 500;
   }
 </style>

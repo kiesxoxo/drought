@@ -19,6 +19,7 @@
   } from '~helpers/constants/columns';
   import { getSize } from '~helpers/sizeHelper';
   import ArrivalRenderer from '~components/TorrentList/Renderers/ArrivalRenderer.svelte';
+  import { Button } from '$lib/components/ui/button/index.js';
   import PrioritySelect from '~components/PriorityIndicator';
   import ProgressRenderer from '~components/TorrentList/Renderers/ProgressRenderer';
   import { generateTorrentStatusClass } from '~helpers/classHelper';
@@ -147,17 +148,17 @@
       >
         <ArrowDownIcon class="icon" />
         <span>
-          {downloadSpeed.value}<em>{downloadSpeed.size}</em>
+          {downloadSpeed.value} <em>{downloadSpeed.size}</em>
           —
-          {downloadSize.value}<em>{downloadSize.size}</em>
+          {downloadSize.value} <em>{downloadSize.size}</em>
         </span>
       </li>
       <li class:active={!!uploadSpeed.value} title="Upload speed">
         <ArrowUpIcon class="icon" />
         <span>
-          {uploadSpeed.value}<em>{uploadSpeed.size}</em>
+          {uploadSpeed.value} <em>{uploadSpeed.size}</em>
           —
-          {uploadSize.value}<em>{uploadSize.size}</em>
+          {uploadSize.value} <em>{uploadSize.size}</em>
         </span>
       </li>
       <li title="Ratio">
@@ -170,31 +171,22 @@
       </li>
     </ul>
 
-    <ul class="right">
-      <li class="button">
-        <PrioritySelect
-          value={$torrentDetails[TRANSMISSION_COLUMN.PRIORITY]}
-          label="Torrent priority"
-          onchange={updatePriority}
-        />
-      </li>
-      <li
-        class:active={$torrentDetails[TRANSMISSION_COLUMN.STATUS] > 0}
-        onclick={startTorrent}
-        class="button"
-      >
-        <PlayIcon class="icon" />
-        Start
-      </li>
-      <li
-        class:active={$torrentDetails[TRANSMISSION_COLUMN.STATUS] === 0}
-        onclick={stopTorrent}
-        class="button"
-      >
-        <PauseIcon class="icon" />
-        Stop
-      </li>
-    </ul>
+    <div class="actions">
+      <PrioritySelect
+        value={$torrentDetails[TRANSMISSION_COLUMN.PRIORITY]}
+        label="Torrent priority"
+        onchange={updatePriority}
+      />
+      {#if $torrentDetails[TRANSMISSION_COLUMN.STATUS] === 0}
+        <Button size="sm" variant="outline" onclick={startTorrent}>
+          <PlayIcon /> Start
+        </Button>
+      {:else}
+        <Button size="sm" variant="outline" onclick={stopTorrent}>
+          <PauseIcon /> Stop
+        </Button>
+      {/if}
+    </div>
   </div>
   <ProgressRenderer
     torrent={$torrentDetails}
@@ -219,9 +211,10 @@
   }
 
   h1 {
-    font-size: 20px;
+    padding-right: 32px;
+    font-size: 17px;
     color: var(--color-modal-header);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.25;
     word-break: break-word;
     cursor: pointer;
@@ -249,7 +242,9 @@
   li {
     display: flex;
     align-items: center;
-    font-size: 13.6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   li.active,
@@ -270,21 +265,39 @@
   em {
     font-size: 11px;
     font-style: normal;
-    opacity: 0.8;
   }
 
-  .right {
-    justify-content: flex-end;
-  }
-
-  li.button {
-    cursor: pointer;
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   @media (max-width: 700px) {
     .header {
-      box-shadow: none;
-      padding: 20px 25px 10px;
+      padding: 16px 16px 10px;
+      gap: 8px;
+      background: var(--sidebar);
+    }
+
+    .subheading {
+      gap: 8px;
+    }
+
+    ul {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 8px;
+    }
+
+    li {
+      font-size: 12px;
+    }
+
+    .actions {
+      width: 100%;
+      justify-content: space-between;
     }
   }
 </style>

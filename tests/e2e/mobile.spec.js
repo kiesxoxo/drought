@@ -30,3 +30,21 @@ test('phones open details in a full-screen window', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });
+
+test('keeps progress and selection controls in view on a narrow phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const torrent = row(page, 'Sintel (2010) 1080p');
+  await expect(torrent.locator('.percent')).toBeInViewport({ ratio: 1 });
+  await torrent.getByText('Sintel (2010) 1080p').tap();
+  await expect(torrent.locator('.percent')).toBeInViewport({ ratio: 1 });
+  for (const name of ['Details', 'Settings']) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({
+      ratio: 1,
+    });
+  }
+  await expect(
+    page.locator('footer button[title="Upload speed limit"]')
+  ).toBeInViewport({ ratio: 1 });
+});

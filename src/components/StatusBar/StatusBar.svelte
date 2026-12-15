@@ -55,16 +55,20 @@
 </script>
 
 <footer
-  class="flex h-7 shrink-0 items-center gap-2 border-t bg-sidebar px-2 text-xs text-muted-foreground"
+  class="flex min-h-8 shrink-0 flex-wrap items-center gap-x-2 border-t bg-sidebar px-3 text-xs text-muted-foreground max-md:gap-x-1 max-md:px-2"
 >
-  <span class="tabular-nums">
-    {#if $sortedTorrents.length !== $torrents.length}
-      {$sortedTorrents.length} of {$torrents.length} torrents
-    {:else}
-      {$torrents.length} torrents
-    {/if}
+  <span class="tabular-nums whitespace-nowrap">
+    <span class={$selectedTorrents.length ? 'max-sm:hidden' : ''}>
+      {#if $sortedTorrents.length !== $torrents.length}
+        {$sortedTorrents.length} of {$torrents.length} torrents
+      {:else}
+        {$torrents.length} torrents
+      {/if}
+    </span>
     {#if $selectedTorrents.length}
-      · <span class="text-foreground">{$selectedTorrents.length} selected</span>
+      <span class="max-sm:hidden"> · </span><span class="text-foreground"
+        >{$selectedTorrents.length} selected</span
+      >
     {/if}
   </span>
 
@@ -72,17 +76,17 @@
 
   {#if freeSpace?.['size-bytes'] >= 0}
     <span
-      class="flex items-center gap-1 tabular-nums max-sm:hidden"
+      class="flex items-center gap-1 tabular-nums max-lg:hidden"
       title="Free space in {freeSpace.path}"
     >
       <HardDriveIcon class="size-3.5" />
       {formatSize(freeSpace['size-bytes'])} free
     </span>
-    <Separator orientation="vertical" class="h-3.5!" />
+    <Separator orientation="vertical" class="h-4! self-center! max-lg:hidden" />
   {/if}
 
   <button
-    class="flex h-full items-center gap-1 rounded px-1.5 hover:bg-accent hover:text-accent-foreground {altSpeedEnabled
+    class="flex h-8 items-center gap-1 rounded px-1.5 hover:bg-accent hover:text-accent-foreground {altSpeedEnabled
       ? 'text-primary'
       : ''}"
     title={altSpeedEnabled

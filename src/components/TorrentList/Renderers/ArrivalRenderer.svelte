@@ -44,7 +44,8 @@
 
   em {
     font-style: normal;
-    font-size: 10px;
+    font-size: 11px;
+    color: var(--muted-foreground);
   }
 
   span > :global(.icon) {

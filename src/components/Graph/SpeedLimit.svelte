@@ -25,9 +25,10 @@
 
 <div
   class="limit"
+  title="{direction === 'upload' ? 'Upload' : 'Download'} limit"
   class:upload={direction === 'upload'}
   class:download={direction === 'download'}
-  class:hidden={hidden}
+  class:concealed={hidden}
 >
   {#if limit}
     {limit}
@@ -44,23 +45,23 @@
     font-size: 10px;
     font-style: normal;
     font-weight: 600;
-    padding: 0 4px;
+    padding: 2px 4px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    transition: opacity 0.25s;
+    gap: 2px;
   }
 
   .limit.upload {
     color: var(--color-upload);
-    background-color: color-mix(in oklch, var(--color-upload) 16%, transparent);
+    background-color: color-mix(in oklch, var(--color-upload) 10%, transparent);
   }
 
   .limit.download {
     color: var(--color-download);
     background-color: color-mix(
       in oklch,
-      var(--color-download) 16%,
+      var(--color-download) 10%,
       transparent
     );
   }
@@ -75,7 +76,7 @@
     white-space: nowrap;
   }
 
-  .hidden {
-    opacity: 0;
+  .concealed {
+    visibility: hidden;
   }
 </style>

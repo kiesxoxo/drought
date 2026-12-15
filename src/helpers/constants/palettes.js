@@ -6,7 +6,7 @@ export const PALETTES = [
   {
     id: 'twilight',
     label: 'Twilight',
-    swatches: ['#4770F0', '#9FDFA8', '#EEB381', '#7FA3A4', '#491268'],
+    swatches: ['#4770F0', '#10B594', '#8963E9', '#56657E', '#491268'],
     themeColor: '#4770F0',
   },
   {
